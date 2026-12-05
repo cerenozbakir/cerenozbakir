@@ -3,8 +3,8 @@
 **MSc Natural Language Processing @ Universität Trier** · Computer Engineering B.Sc.
 I work on **multilingual NLP and LLMs**: how models reason, retrieve and fail outside English, especially in Turkish and German.
 
-📍 Trier, Germany · 🗣️ Turkish (native) · English · German (B1)
-🔎 **Looking for an NLP / ML internship or working-student role from 2027** (Germany · Luxembourg · remote)
+📍 Trier, Germany · 🗣️ Turkish (native) · English · German (B2)
+
 
 ---
 
