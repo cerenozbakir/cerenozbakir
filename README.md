@@ -13,7 +13,7 @@ I work on **multilingual NLP and LLMs**: how models reason, retrieve and fail ou
 | Project | What it is | Status |
 |---|---|---|
 | ⚖️ [**eu-lex-rag**](https://github.com/cerenozbakir/eu-lex-rag) | Cross-lingual RAG over EU legislation: hybrid retrieval, reranking, cited answers, evaluated per language (EN/DE/TR) | 🚧 benchmarking |
-| 🇹🇷 **turkish-llm-qlora** | QLoRA fine-tuning of a small open LLM for Turkish, benchmarked against the base model | 🗓️ next |
+| 🇹🇷 [**turkish-llm-qlora**](https://github.com/cerenozbakir/turkish-llm-qlora) | QLoRA fine-tuning of a small LLM for Turkish: how much it gains in Turkish, how much English it forgets, with confidence intervals | 🚧 training |
 | 🧮 **multilingual-math-reasoning** | How prompting strategies (CoT, zero/few-shot) hold up on GSM8K in Turkish and Hungarian | 📝 writing up |
 | 📄 **doc-extraction** | Structured information extraction from German business documents with LLMs | 🗓️ planned |
 
