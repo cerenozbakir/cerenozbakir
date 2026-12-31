@@ -1,0 +1,3 @@
+query($login:String!){user(login:$login){login name followers{totalCount}
+contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount weekday}}}}
+repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false,orderBy:{field:CREATED_AT,direction:DESC}){totalCount nodes{name url description isArchived createdAt pushedAt stargazerCount repositoryTopics(first:20){nodes{topic{name}}} languages(first:12,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}}}

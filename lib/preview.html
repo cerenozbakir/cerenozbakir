@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>README preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:#0d1117;color:#f0f6fc}
+body.light{background:#fff;color:#1f2328}
+nav{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;padding:10px;background:#1c2128;color:#f0f6fc;border-bottom:1px solid #3d444d}
+nav div{display:flex;gap:6px}nav button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1px solid #59636e;border-radius:6px;background:#0d1117;color:inherit;cursor:pointer}
+nav button:hover{border-color:#f0f6fc}nav [aria-pressed=true]{background:#f0f6fc;color:#0d1117;border-color:#f0f6fc}:focus-visible{outline:3px solid #4493f8;outline-offset:2px}
+#error{margin:16px auto;max-width:894px;padding:14px 18px;background:#5a1e1e;color:#fff;white-space:pre-wrap;font:14px/1.5 Consolas,monospace;border-radius:6px;overflow-wrap:anywhere}
+main{max-width:894px;margin:16px auto;padding:24px;border:1px solid #3d444d;border-radius:6px}.phone main{max-width:390px;padding:16px}.light main{border-color:#d1d9e0}
+main img{max-width:100%;vertical-align:middle}main p,main ul,main table{margin:0 0 16px}main h1,main h2,main h3{margin:24px 0 16px;line-height:1.25}main h1,main h2{padding-bottom:.3em;border-bottom:1px solid #3d444d}main h3{font-size:20px}
+main a{color:#4493f8}.light main a{color:#0969da}main table{border-collapse:collapse;display:block;overflow:auto}main td,main th{border:1px solid #3d444d;padding:6px 13px}main sub{font-size:12px}
+</style>
+<nav><div id="looks"></div><div><button id="page">Light page</button><button id="width">Phone width</button></div><span id="note" role="status"></span></nav>
+<pre id="error" hidden></pre>
+<main></main>
+<script>
+const $ = (s) => document.querySelector(s);
+let look = location.hash.slice(1), turn = 0;
+async function draw() {
+  const mine = ++turn;
+  const r = await (await fetch('/readme?look=' + encodeURIComponent(look))).json();
+  if (mine !== turn) return;
+  $('#error').hidden = !r.error;
+  if (r.error) return void ($('#error').textContent = 'That last save has a mistake in it, so nothing was redrawn:\n\n' + r.error);
+  const y = scrollY;
+  $('main').innerHTML = r.html.replace(/(src="\.\/cards\/[^"]+\.svg)"/g, `$1?${Date.now()}"`);
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  scrollTo(0, y);
+  look = r.look;
+  $('#looks').innerHTML = r.looks.map((l) => `<button data-look="${l}" aria-pressed="${l === look}">${l[0].toUpperCase() + l.slice(1)}</button>`).join('');
+  $('#note').textContent = r.chosen === look ? 'This is your README.md' : 'Only a preview: README.md uses ' + r.chosen;
+}
+$('#looks').onclick = (e) => { if (e.target.dataset.look) { look = location.hash = e.target.dataset.look; draw(); } };
+$('#page').onclick = (e) => { e.target.textContent = document.body.classList.toggle('light') ? 'Dark page' : 'Light page'; };
+$('#width').onclick = (e) => { e.target.textContent = document.body.classList.toggle('phone') ? 'Full width' : 'Phone width'; };
+new EventSource('/saves').onmessage = draw;
+draw();
+</script>
+</html>

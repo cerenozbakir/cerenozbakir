@@ -1,0 +1,10 @@
+{
+  "name": "my-readme",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node dev.js --open",
+    "build": "node build.js",
+    "numbers": "node build.js --all --fresh"
+  }
+}
