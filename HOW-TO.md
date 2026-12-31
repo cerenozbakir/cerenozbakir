@@ -13,7 +13,7 @@ Needs [Node.js](https://nodejs.org) 20 or newer. Nothing else to install.
 | Colours: the `C = {...}` line near the top | `looks/cybercore.js` |
 | The flower poster and matching words | `profile` and `phrase` in `looks/cybercore.js` |
 | The disc | `year` in `looks/cybercore.js` |
-| The language bars | `languages` in `looks/cybercore.js` |
+| The language flowers | `languages` in `looks/cybercore.js` |
 | The project icons | `ICON` in `looks/cybercore.js` |
 | The handheld consoles and their colours | `project` and `PLASTIC` in `looks/cybercore.js` |
 

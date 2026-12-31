@@ -1,7 +1,7 @@
-// Cybercore: one ink of blue. A scanned lily, a disc full of days, and a row of little handhelds.
+// Cybercore: one ink of blue. A scanned lily, a disc full of days, a flower bed of languages and a row of little handhelds.
 import { dither, fbm, lily, place } from '../lib/dither.js';
 import { pixels } from '../lib/font.js';
-import { box, esc, n, path, rect, rng, text, wrap } from '../lib/kit.js';
+import { box, n, path, rect, text, wrap } from '../lib/kit.js';
 
 const C = { void: '#04031a', deep: '#0b0750', cobalt: '#1d17c9', blue: '#6f7dff', face: '#a9b4ff', ice: '#e6eaff', acid: '#b9ff66' };
 const PINK = '#ff9df0';
@@ -28,18 +28,6 @@ function pixelText(x, y, s, px, { from = 1, to = 0.45, colors = [C.blue, C.ice],
 }
 const pixelWidth = (s) => [...s].reduce((w, ch) => w + (ch === ' ' ? 4 : pixels(ch).cols + 1), -1);
 
-// Square, bevelled, and slightly too many of them.
-const edge = (x, y, w, h, hi, lo, t = 2) => path(`M${x} ${y}h${w}l${-t} ${t}h${2 * t - w}v${h - 2 * t}l${-t} ${t}z`, hi) + path(`M${x + w} ${y + h}h${-w}l${t} ${-t}h${w - 2 * t}v${2 * t - h}l${t} ${-t}z`, lo);
-function shell(x, y, w, h, title, { live = true } = {}) {
-  const glyph = (i, d) => rect(x + w - 24 - i * 21, y + 6, 18, 16, C.face) + edge(x + w - 24 - i * 21, y + 6, 18, 16, '#fff', C.deep, 1.5) + `<path d="${d}" transform="translate(${x + w - 24 - i * 21} ${y + 6})" stroke="${C.void}" stroke-width="2" fill="none"/>`;
-  return rect(x, y, w, h, C.face) + edge(x, y, w, h, '#fff', C.deep) + rect(x + 4, y + 4, w - 8, 21, live ? 'url(#bar)' : C.blue) + mono(x + 11, y + 19, title, 14, '#fff') + glyph(0, 'M5.5 4.5l7 7M12.5 4.5l-7 7') + glyph(1, 'M5 4.5h8v7h-8z') + glyph(2, 'M5 11.5h7');
-}
-const trail = (x, y, w, h, title, steps, dx, dy) => Array.from({ length: steps }, (_, i) => shell(x + dx * (steps - i), y + dy * (steps - i), w, h, title, { live: false })).join('');
-const well = (x, y, w, h, fill = C.void) => rect(x, y, w, h, fill) + edge(x - 2, y - 2, w + 4, h + 4, C.deep, '#fff');
-const star = (x, y, r, color, w = 2) => {
-  const p = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5; const q = i % 2 ? r * 0.45 : r; return [Math.round((x + Math.cos(a) * q) / 3) * 3, Math.round((y + Math.sin(a) * q) / 3) * 3]; });
-  return `<path d="M${p.map((q) => q.join(' ')).join('L')}z" fill="none" stroke="${color}" stroke-width="${w}"/>`;
-};
 const DEFS = `<linearGradient id="bar"><stop offset="0" stop-color="${C.cobalt}"/><stop offset="1" stop-color="${C.blue}"/></linearGradient><pattern id="crt" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H3" stroke="${C.void}" stroke-opacity=".32"/></pattern>`;
 // Halftone weather: clouds that fall apart into dots.
 const sky = (w, h, px, seed, f = (v) => v) => place(0, 0, px, dither(Math.ceil(w / px), Math.ceil(h / px), [C.void, C.cobalt, C.blue], (x, y) => f(fbm((x * px) / 150 + seed, (y * px) / 90), (x * px) / w, (y * px) / h)));
@@ -128,8 +116,8 @@ function phrase(words, x, y, w) {
 export function year(d) {
   const [w, h] = [840, 420];
   const [cx, cy, R] = [598, 210, 124];
-  let b = rect(0, 0, w, h, C.void) + sky(w, h, 4, 21, (v, x) => (v - 0.52) * 1.7 + 0.62 * x ** 1.5 - 0.02);
-  // a stack of discs, the top one written this year
+  let b = rect(0, 0, w, h, C.void) + sky(w, h, 4, 21, (v, x) => (v - 0.52) * 1.7 + 0.72 * x ** 1.5 - 0.16 - 1.2 * Math.max(0, Math.min(1, (0.52 - x) / 0.1)));
+  // a disc written this year
   const disc = (ox, oy, tones) => place(ox - R, oy - R, 2, dither(R, R, tones, (x, y) => {
     const [dx, dy] = [x - R / 2, y - R / 2]; const r = Math.hypot(dx, dy) / (R / 2); const a = Math.atan2(dy, dx);
     if (r > 1 || r < 0.13) return null;
@@ -151,34 +139,57 @@ export function year(d) {
   });
   b += `<path d="${ticks}" stroke="${C.blue}" stroke-width="1"/><path d="${bars}" stroke="${C.void}" stroke-width="9"/><path d="${bars}" stroke="${C.acid}" stroke-width="4"/>`;
   b += `<g class="s"><path d="M${cx} ${cy - 20}V${cy - 194}" stroke="${C.ice}" stroke-width="1.5"/><path d="M${cx} ${cy}L${cx} ${cy - 194}A194 194 0 0 0 ${cx - 97} ${n(cy - 168)}z" fill="${C.blue}" fill-opacity=".16"/></g>`;
-  // the numbers
-  b += shell(28, 34, 334, 352, 'year.iso') + well(36, 64, 318, 314);
-  b += pixelText(58, 96, String(d.total), Math.min(15, 270 / pixelWidth(String(d.total)))) ;
-  b += mono(56, 232, 'contributions', 20, C.ice) + mono(56, 256, 'burned to disc this year', 15, C.face);
-  [['days written', d.active], ['busiest day', d.busiest], ['last write', d.last]].forEach(([l, v], i) => { b += mono(56, 296 + i * 26, l, 15, C.face) + mono(334, 296 + i * 26, v, 15, C.acid, { anchor: 'end' }) + `<path d="M${56 + l.length * 9.2 + 8} ${292 + i * 26}H${334 - String(v).length * 9.2 - 8}" stroke="${C.cobalt}" stroke-width="2" stroke-dasharray="2 5"/>`; });
+  // the numbers, straight on the dark
+  const total = String(d.total);
+  const px = Math.min(18, 330 / pixelWidth(total));
+  b += mono(36, 62, 'in the last year', 17, C.acid) + pixelText(36, 92, total, px);
+  const y = 92 + px * 7;
+  b += mono(36, y + 50, d.total === 1 ? 'contribution' : 'contributions', 27, C.ice);
+  [[d.active, 'active days'], [d.total ? d.busiest : 0, 'on my best day'], [d.last, 'latest']].forEach(([v, l], i) => { const x = 36 + [0, 118, 258][i]; b += mono(x, y + 104, String(v), 25, C.acid) + mono(x, y + 126, l, 13.5, C.face); });
   return card(w, h, b, '', `@keyframes s{to{transform:rotate(360deg)}}.s{transform-origin:${cx}px ${cy}px;animation:s 12s steps(96) infinite}`);
 }
 
+// A flower bed: the longer the stem, the more of my code is in that language.
 export function languages(d) {
   const L = d.langs.slice(0, 6);
-  const [w, h] = [840, 118 + L.length * 40 + 22];
-  let b = sky(w, h, 4, 60, (v, x) => (v - 0.5) * 1.5 + 0.5 - 0.3 * x);
-  b += trail(36, 34, 780, h - 58, '', 3, -7, -7) + shell(36, 34, 780, h - 58, 'languages.dsk') + well(44, 64, 764, h - 96);
-  b += mono(64, 92, 'LANGUAGE', 14, C.blue) + mono(250, 92, 'SPACE ON DISK', 14, C.blue) + mono(788, 92, 'SHARE', 14, C.blue, { anchor: 'end' });
-  const [x0, cols] = [250, 58];
+  const more = d.langs.length - L.length;
+  const [w, h] = [840, 440];
+  const [ground, tallest] = [352, 142];
+  let b = sky(w, h, 4, 60, (v, x, y) => (v - 0.5) * 1.25 + 0.06 + 0.3 * Math.exp(-(((y - 0.74) / 0.2) ** 2)) - 0.9 * Math.max(0, 1 - y / 0.3) * (x < 0.55 ? 1 : 0.3));
+  b += mono(36, 50, 'languages', 27, C.ice) + mono(36, 73, `share of the code in my public repos${more > 0 ? ` (${more} smaller not shown)` : ''}`, 15, C.face);
+  // the ground, breaking up into dots
+  b += place(0, ground - 4, 4, dither(w / 4, (h - ground) / 4 + 1, [C.cobalt, C.void], (x, y) => 0.1 + y / 5)) + rect(0, ground + 16, w, h, C.void);
+  if (!L.length) b += mono(w / 2, ground - 40, 'nothing planted yet', 18, C.face, { anchor: 'middle' });
+  const gap = Math.min(150, 780 / Math.max(1, L.length));
+  let pollen = '';
   L.forEach((l, i) => {
-    const y = 106 + i * 40;
-    b += mono(64, y + 20, l.name, 17, C.ice, { max: 178 });
-    const full = (l.pct / L[0].pct) * cols * 0.96;
-    let off = '';
-    for (let k = 0; k < cols; k++) if (k >= full) off += box(x0 + k * 8, y + 4, 6, 20);
-    b += path(off, C.deep);
-    const tone = 0.95 - i * 0.13;
-    b += place(x0, y + 4, 2, dither(cols * 4, 10, [i === 0 ? '#4f9a2a' : C.cobalt, i === 0 ? C.acid : C.ice], (x) => (x % 4 === 3 || x / 4 >= Math.max(1, Math.ceil(full)) ? null : tone - 0.35 * (x / (full * 4 + 1)))));
-    b += mono(788, y + 20, `${l.pct < 1 ? '<1' : Math.round(l.pct)}%`, 17, i ? C.face : C.acid, { anchor: 'end' });
+    const rel = l.pct / L[0].pct;
+    const x = Math.round(w / 2 + (i - (L.length - 1) / 2) * gap);
+    const R = Math.round(21 + 47 * Math.sqrt(rel));
+    const foot = Math.round(ground - tallest * rel); // where the stem meets the petals
+    const y = foot - Math.round(R * 0.7);
+    // stem, and as many blades as it has room for
+    let leaf = '';
+    for (let k = 0, at = ground - 6; at > y + R * 0.9 && k < 3; k++, at -= 36) { const q = k % 2 ? -1 : 1; leaf += `M${x} ${at}q${q * 16} ${-24} ${q * 38} ${-26}q${q * -10} ${22} ${q * -38} ${26}z`; }
+    b += path(leaf, C.cobalt, `stroke="${C.blue}" stroke-width="1.5"`) + rect(x - 4, y, 8, ground - y, C.void) + rect(x - 2.5, y, 5, ground - y, C.blue) + rect(x - 2.5, y, 1.5, ground - y, C.ice);
+    b += flower(x, y, R, 0.45 + 0.55 * Math.sqrt(rel), i);
+    for (let k = 0; k < 2; k++) pollen += `<path class="p" style="animation-delay:${n(-(i * 1.3 + k * 2.9))}s" d="${box(x + (k ? 14 : -18), y - R * 0.5, 4)}" fill="${k ? PINK : C.acid}"/>`;
+    b += mono(x, ground + 40, `${l.pct < 1 ? '<1' : Math.round(l.pct)}%`, 25, i ? C.ice : C.acid, { anchor: 'middle' });
+    wrap(l.name, gap - 8, 14.5, 'mono').slice(0, 2).forEach((t, k) => { b += mono(x, ground + 61 + k * 16, t.trim(), 14.5, C.face, { anchor: 'middle' }); });
   });
-  b += rect(44, 64, 764, h - 96, 'url(#crt)');
-  return card(w, h, b);
+  return card(w, h, b + pollen, '', '@keyframes p{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(12px,-60px);opacity:0}}.p{animation:p 6s steps(15) infinite}');
+}
+function flower(cx, cy, R, open, seed) {
+  const S = Math.ceil(R * 1.08);
+  const at = (x, y) => [((x - S / 2) * 2) / R, ((y - S / 2) * 2) / R];
+  const look = { open, turn: 0.42 + seed * 0.35, seed: 4 + seed };
+  // a dark edge first, so petals never melt into the blue behind them
+  let s = place(cx - S - 2, cy - S - 2, 2, dither(S + 2, S + 2, [C.void], (x, y) => { for (const [a, c] of [[0, 1], [2, 1], [1, 0], [1, 2]]) if (lily(...at(x - a, y - c), look) !== null) return 1; return null; }));
+  s += place(cx - S, cy - S, 2, dither(S, S, [C.cobalt, C.blue, C.ice], (x, y) => { const l = lily(...at(x, y), look); return l === null ? null : Math.min(1, l * 1.1); }));
+  s += place(cx - S, cy - S, 2, dither(S, S, [null, PINK], (x, y) => { const [u, v] = at(x, y); const l = lily(u, v, look); return l === null || l < 0.3 ? null : 0.62 * Math.exp(-(((u * 0.75 + v * 0.66 - 0.4 * open) / 0.28) ** 2)) * (0.55 + l * 0.6); }));
+  let thread = '', tips = '';
+  if (R > 34) for (let k = 0; k < 5; k++) { const a = 0.9 + (k * Math.PI * 2) / 5; const [x, y] = [cx + Math.cos(a) * R * 0.38, cy + Math.sin(a) * R * 0.33 - 4]; thread += `M${cx} ${cy}L${n(x)} ${n(y)}`; tips += box(Math.round(x) - 3, Math.round(y) - 2, 7, 4); }
+  return s + lines(thread, C.ice, 1.5) + path(tips, PINK) + path(box(cx - 3, cy - 3, 6), C.acid);
 }
 
 const lines = (d, color, w = 1.5, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" ${extra}/>`;
