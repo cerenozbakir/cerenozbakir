@@ -21,8 +21,8 @@ export const ME = {
   // A 'planned' project has no repo yet. Once a public repo with that name exists, its card links there.
   projects: [
     { id: 'eu-lex-rag', art: 'scales', status: 'benchmarking' },
-    { id: 'turkish-llm-qlora', art: 'moon', status: 'training' },
-    { id: 'turkish-redif', art: 'feather', status: 'annotating' },
+    { id: 'turkish-llm-qlora', art: 'moon', status: 'first run done' },
+    { id: 'turkish-redif', art: 'feather', status: 'in progress' },
     { id: 'doc-extraction', art: 'letter', status: 'planned', text: 'Structured information extraction from German business documents with LLMs' },
   ],
   // Repos that should never get a card.
